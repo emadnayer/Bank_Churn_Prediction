@@ -1,0 +1,261 @@
+# Bank Customer Churn Prediction
+
+## Project Overview
+
+Customer churn is one of the major challenges facing the banking industry. Losing customers can negatively affect revenue, customer relationships, and long-term business growth.
+
+This project aims to analyze customer data and develop a Machine Learning classification model capable of predicting whether a bank customer is likely to leave the bank.
+
+The project follows a complete Data Science workflow, including data understanding, exploratory data analysis (EDA), data preprocessing, feature preparation, model development, hyperparameter optimization, and model evaluation.
+
+The main objective is to identify the behavioral and financial patterns associated with customer attrition and provide insights that can help the bank improve its customer retention strategy.
+
+## Business Objectives
+
+The main business objectives of this project are:
+
+- Identify the key factors associated with customer attrition.
+- Understand the differences between existing and attrited customers.
+- Analyze customer transaction behavior and engagement patterns.
+- Develop a classification model to identify customers at risk of leaving.
+- Evaluate different Machine Learning algorithms and select the best-performing model.
+- Provide actionable business recommendations that can support customer retention strategies.
+
+## Dataset Description
+
+The dataset contains **10,127 customer records and 23 columns**, including demographic information, account details, financial characteristics, and transaction behavior.
+
+The target variable is `Attrition_Flag`, which identifies whether a customer is an existing customer or has left the bank.
+
+The dataset contains two target classes:
+
+- **Existing Customer:** Customers who continue their relationship with the bank.
+- **Attrited Customer:** Customers who have discontinued their relationship with the bank.
+
+The `CLIENTNUM` column represents a unique customer identifier and is not considered a predictive feature.
+
+The dataset provides information about customer demographics, credit card usage, transaction activity, and customer engagement, allowing us to investigate potential indicators of customer churn.
+
+## Exploratory Data Analysis (EDA)
+
+Exploratory Data Analysis was performed to understand the dataset structure, examine feature distributions, identify potential outliers, and investigate relationships between customer characteristics and attrition.
+
+The analysis included:
+
+- **Univariate Analysis:** Examining individual feature distributions using histograms, KDE plots, boxplots, and countplots.
+- **Bivariate Analysis:** Comparing customer characteristics between existing and attrited customers.
+- **Statistical Analysis:** Using descriptive statistics, including mean and median, to understand differences between the two customer groups.
+- **Outlier Analysis:** Applying the Interquartile Range (IQR) method to identify potential outliers in numerical features.
+
+The analysis focused on five main feature groups:
+
+1. Numerical Features
+2. Categorical Features
+3. Count Features
+4. Financial Features
+5. Behavioral Features
+
+This process helped identify important patterns and understand which customer characteristics may contribute to attrition.
+
+## Key Business Insights
+
+The exploratory analysis revealed several important differences between existing and attrited customers.
+
+### 1. Transaction Behavior
+
+Attrited customers demonstrate significantly lower transaction activity compared with existing customers.
+
+- Average transaction count:
+  - Attrited Customers: 44.93
+  - Existing Customers: 68.67
+- Average transaction amount:
+  - Attrited Customers: 3,095.03
+  - Existing Customers: 4,654.66
+
+This suggests that lower transaction activity may be an important indicator of customer disengagement.
+
+### 2. Transaction Changes
+
+Attrited customers show a greater decline in transaction activity over time.
+
+- Average `Total_Amt_Chng_Q4_Q1`:
+  - Attrited Customers: 0.694
+  - Existing Customers: 0.773
+- Average `Total_Ct_Chng_Q4_Q1`:
+  - Attrited Customers: 0.554
+  - Existing Customers: 0.742
+
+These differences indicate that declining transaction frequency and spending may be associated with a higher risk of attrition.
+
+### 3. Credit Card Usage
+
+Attrited customers have lower revolving balances and utilization ratios.
+
+- Average revolving balance:
+  - Attrited Customers: 672.82
+  - Existing Customers: 1,256.60
+- Average utilization ratio:
+  - Attrited Customers: 16.25%
+  - Existing Customers: 29.64%
+
+More than half of the attrited customers have a zero revolving balance, which may indicate lower credit card engagement.
+
+### 4. Customer Engagement
+
+Attrited customers have:
+
+- Higher average inactive months (2.69 compared with 2.27).
+- Higher average customer service contacts (2.97 compared with 2.36).
+- Lower average relationship counts (3.28 compared with 3.91).
+
+These findings suggest that reduced engagement, increased inactivity, and repeated customer service interactions may be associated with customer attrition.
+
+### Overall Finding
+
+Transaction activity and customer engagement appear to be among the most important behavioral differences between existing and attrited customers.
+
+## Data Preprocessing
+
+Before training the Machine Learning models, the dataset was prepared through the following steps:
+
+- The customer identifier `CLIENTNUM` was excluded from the predictor variables.
+- The target variable `Attrition_Flag` was separated from the input features.
+- The additional target mapping column was excluded from the predictor matrix.
+- Categorical variables were transformed using `OneHotEncoder`.
+- A `ColumnTransformer` was used to apply categorical encoding while passing the remaining numerical features through unchanged.
+- The dataset was divided into training and testing sets using an 80:20 split.
+- Stratified sampling was applied to preserve the target class distribution in both sets.
+
+The final dataset contained:
+
+- Training set: 8,101 records.
+- Testing set: 2,026 records.
+
+The preprocessing steps were integrated into a Scikit-learn Pipeline to ensure consistent transformations during model training and prediction.
+
+## Model Development
+
+Several Machine Learning classification algorithms were evaluated to identify the most suitable model for predicting customer attrition.
+
+The evaluated algorithms included:
+
+- Logistic Regression
+- Decision Tree
+- K-Nearest Neighbors (KNN)
+- Random Forest
+- Gradient Boosting
+
+Each model was trained using the same preprocessing pipeline to ensure a consistent comparison.
+
+Five-fold cross-validation was also performed on the training data to evaluate model performance across different data splits.
+
+The initial comparison showed that Gradient Boosting achieved the strongest overall performance, followed by Random Forest.
+
+Gradient Boosting was therefore selected for further evaluation and hyperparameter optimization.
+
+## Hyperparameter Optimization
+
+After selecting Gradient Boosting as the best-performing baseline model, RandomizedSearchCV was used to explore different hyperparameter combinations and improve model performance.
+
+The optimization process evaluated 20 parameter combinations using three-fold cross-validation, resulting in 60 model fits.
+
+The parameters explored included:
+
+- `n_estimators`
+- `learning_rate`
+- `max_depth`
+- `min_samples_split`
+- `min_samples_leaf`
+- `subsample`
+
+The selected hyperparameters were:
+
+- `n_estimators = 200`
+- `learning_rate = 0.1`
+- `max_depth = 3`
+- `min_samples_split = 5`
+- `min_samples_leaf = 2`
+- `subsample = 1.0`
+
+These parameters were used to train the final Gradient Boosting model.
+
+
+## Model Evaluation
+
+The models were evaluated using several classification metrics, including:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+
+Special attention was given to the **Attrited Customer** class because identifying customers who are likely to leave is the primary business objective.
+
+The tuned Gradient Boosting model achieved the following results on the unseen test dataset:
+
+| Metric | Attrited Customer |
+|:--|--:|
+| Precision | 0.94 |
+| Recall | 0.88 |
+| F1-score | 0.91 |
+
+The overall model accuracy reached **97%**.
+
+The recall score of 0.88 indicates that the model successfully identified approximately 88% of the customers who actually left the bank in the test set.
+
+The precision score of 0.94 indicates that most customers predicted as attrited were actually attrited customers.
+
+These results demonstrate that the tuned model provides a strong balance between identifying potential churners and reducing false positive predictions.
+
+## Feature Importance Analysis
+
+Permutation Importance was used to evaluate the contribution of individual features to the predictive performance of the trained Gradient Boosting model.
+
+The results identified the following features as the most influential:
+
+| Feature | Importance |
+|:--|--:|
+| Total_Trans_Ct | 0.17611 |
+| Total_Trans_Amt | 0.12201 |
+| Total_Relationship_Count | 0.02182 |
+| Total_Revolving_Bal | 0.01935 |
+| Total_Amt_Chng_Q4_Q1 | 0.01293 |
+| Total_Ct_Chng_Q4_Q1 | 0.01007 |
+
+Transaction count and transaction amount have considerably higher permutation importance than the other features.
+
+This indicates that customer transaction behavior provides substantial predictive information for identifying potential attrition.
+
+The results are consistent with the findings from the exploratory data analysis, where attrited customers demonstrated lower transaction activity and engagement.
+
+## Business Recommendations
+
+Based on the exploratory analysis and model results, the following recommendations can help the bank improve customer retention:
+
+1. **Monitor Transaction Activity:** Identify customers experiencing a significant decline in transaction frequency or spending.
+
+2. **Improve Customer Engagement:** Develop targeted campaigns to encourage customers with low transaction activity to use their banking services more frequently.
+
+3. **Monitor Inactive Customers:** Pay closer attention to customers with increasing inactive months.
+
+4. **Investigate Customer Service Issues:** Review customers with frequent service contacts to identify and resolve potential problems.
+
+5. **Encourage Long-Term Relationships:** Develop relevant offers that increase customer engagement with the bank's products and services.
+
+6. **Use Predictive Retention Strategies:** Apply the trained model to identify high-risk customers and prioritize retention campaigns based on predicted churn risk.
+
+These recommendations should be validated through targeted retention campaigns and business performance measurements.
+
+## Conclusion
+
+This project demonstrated how Machine Learning can be used to analyze customer behavior and predict bank customer attrition.
+
+The exploratory analysis identified important differences between existing and attrited customers, particularly in transaction activity, credit card usage, inactivity, and customer engagement.
+
+Among the evaluated classification algorithms, Gradient Boosting achieved the strongest baseline performance. After hyperparameter optimization, the final model achieved 97% accuracy and an F1-score of 0.91 for the Attrited Customer class.
+
+The feature importance analysis further confirmed that transaction count and transaction amount are among the strongest predictive features.
+
+Overall, the project provides a practical approach to identifying customers at risk of leaving and demonstrates how data-driven insights can support customer retention strategies.
+
+Future improvements may include optimizing the classification threshold, evaluating additional metrics such as ROC-AUC and PR-AUC for the churn class, and validating the model on newer customer data before deployment.
